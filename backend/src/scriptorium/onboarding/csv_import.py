@@ -10,6 +10,13 @@ Pure text, like the decklist parser: it does not touch the catalog. The set / ID
 pins it produces are turned into concrete printings by the resolution service —
 a Manabox/Archidekt row pins the exact Scryfall ID, a Deckbox row names the
 edition (``set_name``) since it carries no set code.
+
+Any source may also carry the lot columns the Muniment Room export writes
+(VEG-614): Location, Notes, Tags, Acquired at, and Price paid. The tag cell
+format is defined here by :func:`join_tags` and :func:`split_tags`, and the
+export shares it. Cells starting with ``=`` or ``+`` are not prefixed to guard
+against spreadsheet formulas, because the file is a round-trip format and a
+prefix would change data such as the card name ``+2 Mace`` on re-import.
 """
 
 from __future__ import annotations
@@ -42,6 +49,11 @@ class CsvRow:
     finish: str | None = None
     condition: str | None = None
     language: str | None = None
+    location: str | None = None
+    notes: str | None = None
+    tags: list[str] | None = None
+    acquired_at: str | None = None
+    price_paid: str | None = None
 
 
 @dataclass(frozen=True)
@@ -123,6 +135,21 @@ _SPECS: dict[CsvFormat, _Spec] = {
     ),
 }
 
+# CsvRow field -> header of the optional lot columns. Read on every source when
+# the header has them, matched case-insensitively.
+_LOT_COLUMNS: dict[str, str] = {
+    "location": "Location",
+    "notes": "Notes",
+    "tags": "Tags",
+    "acquired_at": "Acquired at",
+    "price_paid": "Price paid",
+}
+
+# Separates tags in the Tags cell. Inside a tag, a backslash escapes the next
+# character, so a tag can hold a separator.
+_TAG_SEPARATOR = ";"
+_TAG_ESCAPE = "\\"
+
 # Source finish vocab → the catalog's finish enum. A blank Foil column (Deckbox /
 # Manabox non-foils) means non-foil; that's a real mapping, not a missing value.
 _FINISH: dict[str, str] = {
@@ -180,6 +207,40 @@ def _columns(header: list[str]) -> frozenset[str]:
     return frozenset(column.strip().lower() for column in header)
 
 
+def join_tags(tags: list[str] | None) -> str:
+    """Write tags as one cell: joined on ``;``, with ``\\`` and ``;`` escaped."""
+    return _TAG_SEPARATOR.join(
+        tag.replace(_TAG_ESCAPE, _TAG_ESCAPE * 2).replace(
+            _TAG_SEPARATOR, _TAG_ESCAPE + _TAG_SEPARATOR
+        )
+        for tag in tags or []
+    )
+
+
+def split_tags(cell: str | None) -> list[str] | None:
+    """Read a Tags cell written by :func:`join_tags`; blank pieces are dropped.
+
+    A trailing lone backslash, which only a hand edit can produce, is kept as a
+    literal backslash. Returns None when no tag remains.
+    """
+    if cell is None:
+        return None
+    pieces: list[str] = []
+    current: list[str] = []
+    chars = iter(cell)
+    for char in chars:
+        if char == _TAG_ESCAPE:
+            current.append(next(chars, _TAG_ESCAPE))
+        elif char == _TAG_SEPARATOR:
+            pieces.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    pieces.append("".join(current))
+    tags = [piece.strip() for piece in pieces if piece.strip()]
+    return tags or None
+
+
 def detect_format(header: list[str]) -> CsvFormat | None:
     """Return the unique source whose signature columns are all present, else None."""
     columns = _columns(header)
@@ -209,12 +270,19 @@ def parse_csv(text: str, declared_format: CsvFormat | None = None) -> CsvParseRe
     if declared_format is not None and not _SPECS[declared_format].signature <= _columns(header):
         raise UnknownCsvFormat(header)
     spec = _SPECS[fmt]
+    # The actual header key of each lot column the file has.
+    keys = {column.strip().lower(): column for column in header}
+    lot_keys = {
+        field: keys[column.lower()]
+        for field, column in _LOT_COLUMNS.items()
+        if column.lower() in keys
+    }
 
     entries: list[CsvRow] = []
     problems: list[CsvProblem] = []
     # DictReader skips wholly blank lines; number the rows it does yield.
     for row_number, raw in enumerate(reader, start=1):
-        outcome = _normalize_row(row_number, raw, spec)
+        outcome = _normalize_row(row_number, raw, spec, lot_keys)
         if isinstance(outcome, CsvProblem):
             problems.append(outcome)
         else:
@@ -223,7 +291,10 @@ def parse_csv(text: str, declared_format: CsvFormat | None = None) -> CsvParseRe
 
 
 def _normalize_row(
-    row_number: int, raw: dict[str, str | list[str] | None], spec: _Spec
+    row_number: int,
+    raw: dict[str, str | list[str] | None],
+    spec: _Spec,
+    lot_keys: dict[str, str],
 ) -> CsvRow | CsvProblem:
     text = _raw_text(raw)
 
@@ -263,7 +334,20 @@ def _normalize_row(
         finish=finish,
         condition=condition,
         language=_normalize_language(raw.get(spec.language)) if spec.language else None,
+        location=_lot_cell(raw, lot_keys, "location"),
+        notes=_lot_cell(raw, lot_keys, "notes"),
+        tags=split_tags(_lot_cell(raw, lot_keys, "tags")),
+        acquired_at=_lot_cell(raw, lot_keys, "acquired_at"),
+        price_paid=_lot_cell(raw, lot_keys, "price_paid"),
     )
+
+
+def _lot_cell(
+    raw: dict[str, str | list[str] | None], lot_keys: dict[str, str], field: str
+) -> str | None:
+    """A lot column's cleaned cell; None when the header lacks the column."""
+    key = lot_keys.get(field)
+    return _clean(raw.get(key)) if key is not None else None
 
 
 def _normalize_language(value: str | list[str] | None) -> str | None:

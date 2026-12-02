@@ -33,6 +33,9 @@ class RawEntry:
     ``scryfall_id`` and ``set_name`` exist for CSV imports (VEG-415): a Manabox /
     Archidekt row carries the exact Scryfall ID, while a Deckbox row names the
     edition rather than its code. A decklist line sets neither.
+
+    The lot fields from ``location`` on come from a CSV's lot columns (VEG-614)
+    and are only echoed back, for the caller to inscribe with the printing.
     """
 
     name: str
@@ -44,6 +47,11 @@ class RawEntry:
     language: str | None = None
     scryfall_id: str | None = None
     set_name: str | None = None
+    location: str | None = None
+    notes: str | None = None
+    tags: list[str] | None = None
+    acquired_at: str | None = None
+    price_paid: str | None = None
 
 
 def resolve_entry(conn: sqlite3.Connection, entry: RawEntry) -> dict[str, Any]:

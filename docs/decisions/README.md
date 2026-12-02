@@ -52,6 +52,7 @@ Short notes recording significant decisions made during the project. Keep them l
 | 0033 | [The ledger and the lit plate](0033-the-ledger-and-the-lit-plate.md) | accepted | 2026-11-12 |
 | 0034 | [The ledger on every page](0034-the-ledger-on-every-page.md) | accepted | 2026-11-16 |
 | 0035 | [The house seal](0035-the-house-seal.md) | accepted | 2026-11-19 |
+| 0036 | [The CSV tag cell format](0036-csv-tag-cell-format.md) | accepted | 2026-12-02 |
 
 ## When to write one
 

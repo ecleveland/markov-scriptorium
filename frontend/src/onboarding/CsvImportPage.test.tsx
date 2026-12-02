@@ -51,6 +51,11 @@ function csvRow(overrides: Partial<CsvRow>): CsvRow {
     finish: 'nonfoil',
     condition: 'NM',
     language: 'en',
+    location: null,
+    notes: null,
+    tags: null,
+    acquired_at: null,
+    price_paid: null,
     ...overrides,
   }
 }
@@ -251,6 +256,52 @@ describe('CsvImportPage', () => {
     expect(summary.closest('[role="status"]')).toBe(region)
     expect(summary.closest('[role="status"]')).toHaveTextContent(
       /1 row skipped/,
+    )
+  })
+
+  it('carries the lot columns through resolve and inscribe', async () => {
+    const lot = {
+      location: 'Volume I',
+      notes: 'from the estate sale',
+      tags: ['foo', 'bar'],
+      acquired_at: '2026-09-01',
+      price_paid: '1.50',
+    }
+    parseMock.mockResolvedValue(parsed([csvRow(lot)]))
+    resolveMock.mockResolvedValue({
+      results: [
+        {
+          input: { ...inputOf('Sol Ring', 1), ...lot },
+          status: 'matched',
+          match: printing({ scryfall_id: 'sol-cmd' }),
+          candidates: [],
+        },
+      ],
+      summary: { matched: 1, ambiguous: 0, unmatched: 0 },
+    })
+    inscribeMock.mockResolvedValue({ created: [], count: 1 })
+
+    const user = await resolveText('Name,Quantity\nSol Ring,1')
+    const inscribe = await screen.findByRole('button', {
+      name: /Inscribe 1 folio/,
+    })
+    expect(resolveMock).toHaveBeenCalledWith([
+      expect.objectContaining({ name: 'Sol Ring', ...lot }),
+    ])
+
+    await user.click(inscribe)
+
+    await waitFor(() =>
+      expect(inscribeMock).toHaveBeenCalledWith([
+        {
+          scryfall_id: 'sol-cmd',
+          quantity: 1,
+          finish: 'nonfoil',
+          condition: 'NM',
+          language: 'en',
+          ...lot,
+        },
+      ]),
     )
   })
 

@@ -126,9 +126,10 @@ under the `/archive` prefix.
 - At the time, each copy cost a full catalog of disk, about a gigabyte with real
   data, and up to 5 copies stayed. 0024 supersedes those figures with shrunk
   copies and daily backups ([VEG-612]).
-- The CSV carries five columns the import ignores until [VEG-614] lands. A
-  round trip through the CSV import page loses Location, Notes, Tags, Acquired at
-  and Price paid. The JSON export loses nothing.
+- The CSV carries five columns the import ignored until [VEG-614] landed. Since
+  [ADR 0036](0036-csv-tag-cell-format.md) a round trip through the CSV import
+  page keeps Location, Notes, Tags, Acquired at and Price paid. The JSON export
+  loses nothing.
 - Restore is a hand procedure until [VEG-613]. A wrong step can overwrite the
   live file, which is why the README has the user move it aside first.
 - [VEG-366] will move the data directory. The `backups/` folder is derived from

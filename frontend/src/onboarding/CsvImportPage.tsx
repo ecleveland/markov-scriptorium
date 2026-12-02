@@ -153,6 +153,11 @@ export function CsvImportPage() {
           collector_number: entry.collector_number,
           scryfall_id: entry.scryfall_id,
           quantity: entry.quantity,
+          location: entry.location,
+          notes: entry.notes,
+          tags: entry.tags,
+          acquired_at: entry.acquired_at,
+          price_paid: entry.price_paid,
         })),
       )
       if (resolved.results.length !== parsed.entries.length) {
@@ -210,6 +215,11 @@ export function CsvImportPage() {
           finish: (row.entry.finish ?? 'nonfoil') as Finish,
           condition: (row.entry.condition ?? 'NM') as Condition,
           language: row.entry.language ?? undefined,
+          location: row.entry.location ?? undefined,
+          acquired_at: row.entry.acquired_at ?? undefined,
+          price_paid: row.entry.price_paid ?? undefined,
+          notes: row.entry.notes ?? undefined,
+          tags: row.entry.tags ?? undefined,
         })),
       )
       const copies = readyRows.reduce((sum, row) => sum + row.entry.quantity, 0)

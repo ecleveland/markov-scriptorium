@@ -151,8 +151,9 @@ scratch space for `VACUUM`, even though the finished copy is small.
 The Archive page also offers two exports, sent as downloads to your own disk:
 
 - **CSV** (`/archive/export.csv`) has one row per lot in the Manabox column layout, plus
-  Location, Notes, Tags, Acquired at and Price paid. It reads back through the CSV import page.
-  The import drops those last five columns until VEG-614 lands.
+  Location, Notes, Tags, Acquired at and Price paid. It reads back through the CSV import page
+  with every one of those fields intact. Tags are joined with `;`, and a `;` inside a tag is
+  written `\;`.
 - **JSON** (`/archive/export.json`) is the full record. It holds every lot and every Tome with its
   slots, with card names and set codes beside each Scryfall ID. You can read it without Scryfall
   or this app.

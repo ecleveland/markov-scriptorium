@@ -98,8 +98,8 @@ another place behind.
   with the real export, for the duration of the copy, plus `VACUUM` scratch
   space, even though the finished copy is small.
 - The 7 daily copies cover about a week of days that the app ran.
-- [VEG-613] still proposes the guarded restore command, and [VEG-614] still
-  covers the import columns.
+- [VEG-613] still proposes the guarded restore command. [VEG-614] shipped the
+  import columns, see [ADR 0036](0036-csv-tag-cell-format.md).
 
 [VEG-613]: https://linear.app/cleveland-family-enterprises/issue/VEG-613
 [VEG-614]: https://linear.app/cleveland-family-enterprises/issue/VEG-614
