@@ -231,6 +231,12 @@ export interface ResolveEntry {
   // CSV imports (VEG-415): an exact printing pin, or an edition display name.
   scryfall_id?: string | null
   set_name?: string | null
+  // CSV lot columns (VEG-614), echoed back for the inscribe step.
+  location?: string | null
+  notes?: string | null
+  tags?: string[] | null
+  acquired_at?: string | null
+  price_paid?: string | null
 }
 
 export type ResolutionStatus = 'matched' | 'ambiguous' | 'unmatched'
@@ -276,6 +282,10 @@ export interface BulkInscribeRow {
   condition: Condition
   language?: string
   location?: string | null
+  acquired_at?: string | null
+  price_paid?: string | null
+  notes?: string | null
+  tags?: string[] | null
 }
 
 export interface BulkInscribeResponse {
@@ -312,6 +322,11 @@ export interface CsvRow {
   finish: string | null
   condition: string | null
   language: string | null
+  location: string | null
+  notes: string | null
+  tags: string[] | null
+  acquired_at: string | null
+  price_paid: string | null
 }
 
 /** A CSV data row the parser could not read — surfaced, never dropped. */

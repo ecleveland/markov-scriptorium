@@ -223,3 +223,28 @@ def test_resolve_entries_preserves_order_and_summarizes(
     )
     assert [r["status"] for r in results] == ["matched", "ambiguous", "unmatched"]
     assert summarize(results) == {"matched": 1, "ambiguous": 1, "unmatched": 1}
+
+
+def test_lot_fields_are_echoed_in_the_input(catalog_conn: sqlite3.Connection) -> None:
+    entry = RawEntry(
+        name="Sol Ring",
+        location="Volume I",
+        notes="from the estate sale",
+        tags=["foo", "bar"],
+        acquired_at="2026-09-01",
+        price_paid="1.50",
+    )
+    result = resolve_entry(catalog_conn, entry)
+    assert result["status"] == "matched"
+    echoed = result["input"]
+    assert echoed["location"] == "Volume I"
+    assert echoed["notes"] == "from the estate sale"
+    assert echoed["tags"] == ["foo", "bar"]
+    assert echoed["acquired_at"] == "2026-09-01"
+    assert echoed["price_paid"] == "1.50"
+
+
+def test_absent_lot_fields_are_echoed_as_none(catalog_conn: sqlite3.Connection) -> None:
+    echoed = resolve_entry(catalog_conn, RawEntry(name="Sol Ring"))["input"]
+    for field in ("location", "notes", "tags", "acquired_at", "price_paid"):
+        assert echoed[field] is None

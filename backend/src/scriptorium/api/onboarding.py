@@ -41,6 +41,12 @@ class RawEntryIn(BaseModel):
     # CSV imports (VEG-415): an exact printing pin, or an edition display name.
     scryfall_id: str | None = None
     set_name: str | None = None
+    # CSV lot columns (VEG-614), echoed back for the inscribe step.
+    location: str | None = None
+    notes: str | None = None
+    tags: list[str] | None = None
+    acquired_at: str | None = None
+    price_paid: str | None = None
 
 
 class ParseRequest(BaseModel):

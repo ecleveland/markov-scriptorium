@@ -4,7 +4,7 @@
 >
 > Named for Edgar Markov, patriarch of the Innistrad vampires — a fitting patron for a meticulously curated hoard kept in candlelight.
 
-Last brought in line with the code on 2026-11-20.
+Last brought in line with the code on 2026-12-02.
 
 **Short handle:** `scriptorium` (or `markov` / `tms` for tighter contexts)
 
@@ -71,7 +71,7 @@ Docs: https://scryfall.com/docs/api
 ## What has shipped
 
 - **Inscribe** at `/inscribe` adds a card to the collection with Scryfall autocomplete, one lot per printing and finish. See [ADR 0009](decisions/0009-inventory-schema.md) and [ADR 0011](decisions/0011-bulk-onboarding-backend.md).
-- **Decklist paste and CSV import** at `/import/decklist` and `/import/csv`, reached from `/import`. See [ADR 0012](decisions/0012-decklist-paste-onboarding.md) and [ADR 0013](decisions/0013-csv-import-onboarding.md).
+- **Decklist paste and CSV import** at `/import/decklist` and `/import/csv`, reached from `/import`. See [ADR 0012](decisions/0012-decklist-paste-onboarding.md) and [ADR 0013](decisions/0013-csv-import-onboarding.md). A CSV exported from the Muniment Room imports back with location, notes, tags, acquisition date and price intact ([ADR 0036](decisions/0036-csv-tag-cell-format.md)).
 - **The Index and the Catalog** at `/index`, `/index/:scryfallId`, `/catalog` and `/catalog/:lotId` search, filter and show every owned printing and foil. See [ADR 0016](decisions/0016-inventory-browse-and-data-fetching.md), [ADR 0021](decisions/0021-inventory-search-api.md) and [ADR 0022](decisions/0022-the-index-browse-view.md).
 - **Tomes** at `/tomes`, `/tomes/:deckId` and `/tomes/:deckId/breakdown` hold decks and show owned versus needed. See [ADR 0018](decisions/0018-deck-schema.md) and [ADR 0020](decisions/0020-reservation-rule.md).
 - **The Scrying Glass** at `/scan` scans a single card. See [ADR 0025](decisions/0025-scanner-capture-and-recognition-contract.md) to [ADR 0029](decisions/0029-near-set-code-pins-the-printing.md).
@@ -121,7 +121,6 @@ Batch scanning, where one photo of nine cards on a table recognizes all of them,
 
 - **Batch scanning** (VEG-232), one photo of several cards at once
 - **Volumes as entities** (VEG-279), so a binder or box is a record of its own
-- **CSV import that carries** location, notes, tags, acquisition date and price (VEG-614)
 - **Guarded restore command** (VEG-613), in place of the manual steps in the README
 - **Folio photos** (VEG-641), attach a photo to a folio from the scanner
 - **Desktop packaging** (M7, VEG-363 to VEG-367), a Tauri shell with a Python sidecar. Deferred and set to low priority on 2026-11-19. See [ADR 0002](decisions/0002-desktop-shell-tauri-sidecar.md).

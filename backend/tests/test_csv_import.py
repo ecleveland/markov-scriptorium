@@ -14,7 +14,9 @@ from scriptorium.onboarding.csv_import import (
     CsvProblem,
     UnknownCsvFormat,
     detect_format,
+    join_tags,
     parse_csv,
+    split_tags,
 )
 
 # --- realistic header + row snippets per source ----------------------------
@@ -243,3 +245,63 @@ def test_empty_csv_yields_nothing() -> None:
     """A header-only CSV (no data rows) yields no entries and no problems."""
     result = parse_csv(ARCHIDEKT.splitlines()[0] + "\n")
     assert result.entries == [] and result.problems == []
+
+
+# --- lot columns (VEG-614) -------------------------------------------------
+
+MANABOX_WITH_LOT = (
+    "Name,Set code,Set name,Collector number,Foil,Rarity,Quantity,"
+    "Scryfall ID,Condition,Language,Location,Notes,Tags,Acquired at,Price paid\n"
+    "Sol Ring,cmd,Commander,256,foil,uncommon,1,sol-cmd,near_mint,en,"
+    "Volume I,from the estate sale,foo;bar,2026-09-01,1.50\n"
+    "Lightning Bolt,2x2,Double Masters 2022,117,normal,uncommon,4,bolt-2x2,near_mint,en,"
+    ",,,,\n"
+)
+
+
+def _lot_fields(entry: object) -> tuple[object, ...]:
+    return tuple(
+        getattr(entry, field)
+        for field in ("location", "notes", "tags", "acquired_at", "price_paid")
+    )
+
+
+def test_manabox_lot_columns_are_read() -> None:
+    result = parse_csv(MANABOX_WITH_LOT)
+    assert result.problems == []
+    filled, blank = result.entries
+    assert _lot_fields(filled) == (
+        "Volume I",
+        "from the estate sale",
+        ["foo", "bar"],
+        "2026-09-01",
+        "1.50",
+    )
+    assert _lot_fields(blank) == (None, None, None, None, None)
+
+
+def test_missing_lot_columns_read_as_none() -> None:
+    for entry in parse_csv(MANABOX).entries:
+        assert _lot_fields(entry) == (None, None, None, None, None)
+
+
+def test_lot_columns_are_read_on_any_source() -> None:
+    csv_text = (
+        "Count,Name,Edition,Card Number,Condition,Language,Foil,Tags\n"
+        "2,Counterspell,Modern Horizons 2,267,Near Mint,English,,blue;staple\n"
+    )
+    (entry,) = parse_csv(csv_text).entries
+    assert entry.tags == ["blue", "staple"]
+    assert entry.location is None
+
+
+def test_tags_round_trip_through_join_and_split() -> None:
+    tags = ["a;b", "c\\d", "plain"]
+    assert split_tags(join_tags(tags)) == tags
+    assert split_tags("foo;bar") == ["foo", "bar"]
+
+
+def test_empty_tags_join_and_split_to_nothing() -> None:
+    assert split_tags("") is None
+    assert split_tags(None) is None
+    assert join_tags(None) == join_tags([]) == ""

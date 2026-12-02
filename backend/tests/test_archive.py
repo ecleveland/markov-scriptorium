@@ -1023,6 +1023,44 @@ def test_csv_round_trips_through_parse_csv(seeded: Path) -> None:
     ] == [tuple(lot) for lot in lots]
 
 
+def test_csv_round_trips_lot_fields_through_parse_csv(seeded: Path) -> None:
+    # The seeded bolt lot carries every lot field; this adds one whose tag holds
+    # the separator and keeps one bare lot that has none of them.
+    with closing(db.connect()) as conn:
+        _insert_lot(
+            conn,
+            "elf-1",
+            location="Volume II",
+            notes="trade binder; top row",
+            tags=json.dumps(["foo", "a;b"]),
+            acquired_at="2026-10-02",
+            price_paid="0.25",
+        )
+        _insert_lot(conn, "helix-1")
+        conn.commit()
+        text = archive.export_csv(conn)
+        lots = [
+            (
+                row["location"],
+                row["notes"],
+                None if row["tags"] is None else json.loads(row["tags"]),
+                row["acquired_at"],
+                row["price_paid"],
+            )
+            for row in conn.execute(
+                "SELECT location, notes, tags, acquired_at, price_paid FROM inventory ORDER BY id"
+            )
+        ]
+
+    result = parse_csv(text)
+
+    assert result.problems == []
+    assert [
+        (e.location, e.notes, e.tags, e.acquired_at, e.price_paid) for e in result.entries
+    ] == lots
+    assert lots[-1] == (None, None, None, None, None)
+
+
 def test_csv_round_trips_every_finish_and_condition(catalog: Path) -> None:
     pairs = [
         (finish, condition)

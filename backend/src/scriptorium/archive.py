@@ -52,6 +52,7 @@ from typing import Any, Literal, assert_never, cast, get_args
 
 from scriptorium.catalog import rebuild_name_index
 from scriptorium.db import connect, db_path
+from scriptorium.onboarding.csv_import import join_tags
 
 logger = logging.getLogger("scriptorium")
 
@@ -669,7 +670,7 @@ def export_csv(conn: sqlite3.Connection) -> str:
                 row["language"],
                 row["location"] or "",
                 row["notes"] or "",
-                ";".join(_tags(row["tags"]) or []),
+                join_tags(_tags(row["tags"])),
                 row["acquired_at"] or "",
                 row["price_paid"] or "",
             ]

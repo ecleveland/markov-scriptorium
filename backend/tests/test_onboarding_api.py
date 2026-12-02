@@ -98,3 +98,17 @@ def test_resolve_requires_a_name() -> None:
 
 def test_resolve_rejects_empty_batch() -> None:
     assert client.post("/onboarding/resolve", json={"entries": []}).status_code == 422
+
+
+def test_resolve_echoes_lot_fields() -> None:
+    lot = {
+        "location": "Volume I",
+        "notes": "from the estate sale",
+        "tags": ["foo", "bar"],
+        "acquired_at": "2026-09-01",
+        "price_paid": "1.50",
+    }
+    resp = client.post("/onboarding/resolve", json={"entries": [{"name": "Sol Ring", **lot}]})
+    assert resp.status_code == 200, resp.text
+    echoed = resp.json()["results"][0]["input"]
+    assert {key: echoed[key] for key in lot} == lot
